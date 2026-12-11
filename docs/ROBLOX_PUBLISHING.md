@@ -1,28 +1,32 @@
-# Roblox publishing integration (planned)
+# Roblox Open Cloud publishing
 
-Roblox Studio Lite is an independent editor. Publishing must use Roblox's official APIs and must not pretend to upload a place file unless the official endpoint supports that workflow.
+Studio Lite now includes a session-only RBXLX publish dialog under File → Publish to Roblox Open Cloud. It uploads the currently opened `.rbxlx` file to an existing place and requests a published version. The UI confirms before sending, masks the key field, and does not write the key to disk or project files. No publishing action is automatic.
 
-## API key setup
-1. Open the Roblox Creator Dashboard / Open Cloud configuration page from the official Roblox site.
-2. Create a dedicated API key with the minimum required permissions for the specific experience and publishing endpoint.
-3. Restrict the key to the experience(s) you own, and configure expiration/IP restrictions when offered.
-4. Copy the key once and paste it into Studio Lite's **Settings → Roblox Open Cloud** dialog (planned UI).
-5. The app should store it using the operating system's credential store (Windows Credential Manager, macOS Keychain, Linux Secret Service), not in project files, source control, plain config, logs, or crash reports.
-6. Revoke the key in Creator Dashboard immediately if it is exposed.
+## Create a key
+1. Go to the [Roblox Creator Dashboard](https://create.roblox.com/) and open the API Keys page.
+2. Create a user-owned API key dedicated to this editor/publishing task.
+3. Restrict it to the intended experience.
+4. Grant the official Place Publishing / universe publish operation required by the current Open Cloud docs. Use minimum access only.
+5. Copy the key and paste it into the app's publish dialog. The dialog keeps it only in memory for the request.
+6. If the key leaks, revoke it in the Creator Dashboard.
 
-## Security requirements before implementation
-- Never commit API keys to GitHub or embed them in binaries.
-- Never ask users to paste keys into chat, issues, telemetry, or debug logs.
-- HTTPS only; validate endpoint and response; redact Authorization headers and key values.
-- Use least-privilege scopes and display the target universe/place before publishing.
-- Require explicit confirmation for every publish action; show status and errors.
-- Avoid sending a local project to any endpoint until the supported API's file format, request shape, permission scope, and limits are verified against current official documentation.
-- If an API key cannot securely be stored on the target OS, offer session-only use rather than insecure persistence.
+## IDs
+- **Universe ID**: the experience's ID in Creator Dashboard.
+- **Place ID**: select the exact place you want to update under that experience. The Place ID is shown in its dashboard URL.
 
-## Current status
-The application currently has no API-key UI, credential storage, Roblox authentication, or publishing implementation. This document is a design/security checklist, not a claim that publishing works.
+## What the app sends
+It uses HTTPS `POST` to the documented Place Publishing endpoint:
+`https://apis.roblox.com/universes/v1/{universeId}/places/{placeId}/versions?versionType=Published`
+with `x-api-key` and the RBXLX bytes as `application/xml`. It reports the returned version number or the API's error response.
 
-## Official references
-- Roblox Open Cloud overview: https://create.roblox.com/docs/cloud
-- Roblox Open Cloud API reference: https://create.roblox.com/docs/cloud/reference
-- Creator Dashboard: https://create.roblox.com/
+## Important limitations
+- This currently accepts `.rbxlx` only, because Studio Lite has no binary `.rbxl` support yet.
+- It publishes to an **existing** place; it does not create a new experience/place or authenticate a Roblox user login.
+- Publishing replaces the selected place's live version. The app asks for confirmation first.
+- Roblox's API has limits for certain instance types; see the official guide before publishing complex places.
+- API keys are session-only and not persisted. Never put them in GitHub, screenshots, bug reports, chat, or project files.
+
+## Official documentation
+- [Place publishing guide](https://create.roblox.com/docs/cloud/guides/usage-place-publishing)
+- [API key setup](https://create.roblox.com/docs/cloud/auth/api-keys)
+- [Open Cloud reference](https://create.roblox.com/docs/cloud/reference)
