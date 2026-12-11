@@ -13,7 +13,10 @@
 #include <QStatusBar>
 #include <QFont>
 #include <QLabel>
-#include <QPushButton>\n#include <QProcess>\n#include <QFileInfo>\n#include <QProcessEnvironment>
+#include <QPushButton>
+#include <QProcess>
+#include <QFileInfo>
+#include <QProcessEnvironment>
 #include <QDialog>
 #include <QFormLayout>
 #include <QLineEdit>
