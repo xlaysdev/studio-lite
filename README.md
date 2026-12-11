@@ -3,7 +3,7 @@
 Roblox Studio Lite is a Qt 6 / C++17 desktop editor foundation focused on low memory overhead and a dockable workspace.
 
 ## Current state
-Early functional foundation, not a full Roblox Studio replacement. It opens/saves RBXLX XML, shows an Explorer hierarchy, edits XML-backed properties, provides a Luau text tab with basic syntax coloring, and displays a grid viewport. The viewport does not render Roblox geometry yet; script-source extraction, undo/redo, typed property support, RBXL binary support, and the Roblox runtime are not implemented.
+Early functional foundation, not a full Roblox Studio replacement. It opens/saves RBXLX XML, shows an Explorer hierarchy, edits XML-backed properties, provides a Luau text tab with basic syntax coloring, and displays a grid viewport. The Open Place dialog filters for `.rbxl` and `.rbxlx`; RBXLX loads in-app, while binary RBXL currently prompts to launch official Roblox Studio (if installed) because binary parsing is not implemented. The viewport does not render Roblox geometry yet; script-source extraction, undo/redo, typed property support, RBXL binary support, and the Roblox runtime are not implemented.
 
 ## Build locally
 Install Qt 6.4+ (Widgets, Xml, OpenGLWidgets, Network), CMake 3.21+, and a C++17 compiler.
