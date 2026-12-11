@@ -13,7 +13,7 @@
 #include <QStatusBar>
 #include <QFont>
 #include <QLabel>
-#include <QPushButton>\n#include <QProcess>\n#include <QFileInfo>
+#include <QPushButton>\n#include <QProcess>\n#include <QFileInfo>\n#include <QProcessEnvironment>
 #include <QDialog>
 #include <QFormLayout>
 #include <QLineEdit>
@@ -56,7 +56,7 @@ void MainWindow::openDialog(){QString p=QFileDialog::getOpenFileName(this,"Open 
 void MainWindow::openProject(const QString &p){
     if(p.endsWith(".rbxl",Qt::CaseInsensitive)){
         QMessageBox::information(this,"Binary RBXL file","This editor currently parses RBXLX XML only. I'll try to open this RBXL in the official Roblox Studio if it is installed.");
-        QProcess::startDetached("RobloxStudioBeta.exe",QStringList{"--task","EditFile","--localPlaceFile",QFileInfo(p).absoluteFilePath()});
+        QString studio=qEnvironmentVariable("ROBLOX_STUDIO_PATH");if(studio.isEmpty())studio="RobloxStudioBeta.exe";QStringList args{"--task","EditFile","--localPlaceFile",QFileInfo(p).absoluteFilePath()};if(!QProcess::startDetached(studio,args))QMessageBox::warning(this,"Roblox Studio not found","Could not launch Roblox Studio. Set ROBLOX_STUDIO_PATH to its executable path, or open this RBXL file directly in Studio.");
         return;
     }
     QString err;if(!project.load(p,&err)){QMessageBox::critical(this,"Open failed",err);return;}
