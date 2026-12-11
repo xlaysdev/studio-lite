@@ -12,6 +12,8 @@
 #include <QListWidget>
 #include <QStatusBar>
 #include <QFont>
+#include <QLabel>
+#include <QPushButton>
 #include <QDialog>
 #include <QFormLayout>
 #include <QLineEdit>
