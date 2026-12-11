@@ -32,7 +32,7 @@ jobs:
           host: ${{ runner.os == 'Windows' && 'windows' || 'linux' }}
           target: desktop
           arch: ${{ matrix.qt_arch }}
-          modules: qtopengl
+          # Qt OpenGL Widgets are included in the desktop base package; qtopengl is not an aqt module.
           cache: true
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
