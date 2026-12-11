@@ -75,7 +75,7 @@ void MainWindow::openProject(const QString &p){
         QProcess decoder;decoder.start(converter,{QFileInfo(p).absoluteFilePath(),converted});
         if(!decoder.waitForStarted(5000)||!decoder.waitForFinished(120000)||decoder.exitStatus()!=QProcess::NormalExit||decoder.exitCode()!=0){
             const QString details=decoder.readAllStandardError()+decoder.readAllStandardOutput();
-            QMessageBox::critical(this,"RBXL decode failed",QString("Studio Lite couldn't run its rbx-dom decoder.\n\nExpected converter: %1\n\nBuild tools/rbxl-convert with Rust/Cargo, or set STUDIO_LITE_RBXL_CONVERTER to its path.\n\n%2").arg(converter,QString::fromUtf8(details)));
+            QMessageBox::critical(this,"RBXL decode failed",QString("Studio Lite couldn't run its rbx-dom decoder.\n\nExpected converter: %1\n\nBuild tools/rbxl-convert with Rust/Cargo, or set STUDIO_LITE_RBXL_CONVERTER to its path.\n\n%2").arg(converter,details));
             QFile::remove(converted);return;
         }
         if(!QFileInfo::exists(converted)){QMessageBox::critical(this,"RBXL decode failed","The decoder finished but did not create an RBXLX output file.");return;}
