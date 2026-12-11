@@ -13,7 +13,7 @@ public:
     QDomElement findItemById(const QString &id) const;
     QString itemId(const QDomElement &item) const;
     QString itemName(const QDomElement &item) const;
-    void setPropertyText(const QDomElement &item, const QString &property, const QString &value);
+    void setPropertyText(QDomElement item, const QString &property, const QString &value);
 private:
     QDomDocument doc;
     QString currentPath;
