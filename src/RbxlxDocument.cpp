@@ -36,7 +36,7 @@ QString RbxlxDocument::itemName(const QDomElement &item) const {
             if(v.attribute("name")=="Name") return v.text();
     return item.attribute("class","Item");
 }
-void RbxlxDocument::setPropertyText(const QDomElement &item,const QString &property,const QString &value) {
+void RbxlxDocument::setPropertyText(QDomElement item,const QString &property,const QString &value) {
     QDomElement props=item.firstChildElement("Properties");
     if(props.isNull()) { props=doc.createElement("Properties"); item.appendChild(props); }
     QDomNodeList nodes=props.childNodes();
