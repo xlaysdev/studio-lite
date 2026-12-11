@@ -5,7 +5,7 @@
 class RbxlxDocument {
 public:
     bool load(const QString &path, QString *error = nullptr);
-    bool save(const QString &path, QString *error = nullptr) const;
+    bool save(const QString &path, QString *error = nullptr);
     QDomDocument &dom() { return doc; }
     const QDomDocument &dom() const { return doc; }
     QString path() const { return currentPath; }
