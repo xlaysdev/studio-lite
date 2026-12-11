@@ -6,7 +6,7 @@ Studio Lite now includes a session-only RBXLX publish dialog under File → Publ
 1. Go to the [Roblox Creator Dashboard](https://create.roblox.com/) and open the API Keys page.
 2. Create a user-owned API key dedicated to this editor/publishing task.
 3. Restrict it to the intended experience.
-4. Grant the official Place Publishing / universe publish operation required by the current Open Cloud docs. Use minimum access only.
+4. Grant the `universe-places:write` permission for the selected experience (the POST Place Publishing API used by this app). Use minimum access only.
 5. Copy the key and paste it into the app's publish dialog. The dialog keeps it only in memory for the request.
 6. If the key leaks, revoke it in the Creator Dashboard.
 
