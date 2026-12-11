@@ -16,12 +16,13 @@ bool RbxlxDocument::load(const QString &path, QString *error) {
     }
     doc=parsed; currentPath=path; return true;
 }
-bool RbxlxDocument::save(const QString &path, QString *error) const {
+bool RbxlxDocument::save(const QString &path, QString *error) {
     QSaveFile f(path);
     if (!f.open(QIODevice::WriteOnly)) { if(error)*error=f.errorString(); return false; }
     QByteArray data=doc.toByteArray(2);
     if(f.write(data)!=data.size()) { if(error)*error=f.errorString(); f.cancelWriting(); return false; }
     if(!f.commit()) { if(error)*error=f.errorString(); return false; }
+    currentPath=path;
     return true;
 }
 QString RbxlxDocument::itemId(const QDomElement &item) const { return item.attribute("referent"); }
