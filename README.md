@@ -1,31 +1,36 @@
-# Roblox Studio Lite — foundation milestone
+# Roblox Studio Lite — lightweight native editor
 
-Native Qt 6 Widgets/C++17 desktop editor foundation. Working RBXLX open/save, hierarchy tree, editable XML-backed properties, script tabs, and OpenGL viewport grid. This is a real app foundation, not a Roblox runtime.
+Roblox Studio Lite is a Qt 6 / C++17 desktop editor foundation focused on low memory overhead and a dockable workspace.
 
-## Stack
-- Qt 6 Widgets for native UI and dockable panels
-- C++17 for core and resource control
-- QOpenGLWidget viewport
-- QDomDocument XML parsing for RBXLX
-- CMake build
+## Current state
+This is an early foundation milestone, not a full Roblox Studio replacement. It can open/save RBXLX XML, show an Explorer hierarchy, edit XML-backed properties, open a Luau text tab with basic syntax coloring, and display a grid viewport. The viewport does not render Roblox geometry yet; script-source extraction, undo/redo, typed property support, RBXL binary support, and full Roblox runtime are not implemented.
 
-## Build on Windows
-Install Qt 6.4+ with MSVC 2022 64-bit and CMake:
-```powershell
-cmake -S . -B build -DCMAKE_PREFIX_PATH="C:\Qt\6.x.x\msvc2022_64"
-cmake --build build --config Release
+## Build locally
+Install Qt 6.8+ (Widgets, Xml, OpenGLWidgets), CMake 3.21+, and a C++17 compiler.
+
+```bash
+cmake -S . -B build
+cmake --build build --config Release --parallel 2
 ```
 
-## Features in this milestone
-- Open and save `.rbxlx`
-- Explorer tree
-- XML-backed property edits
-- Basic Luau syntax coloring and script tabs
-- Dark dockable workspace
-- OpenGL viewport grid, axes, pan, zoom
+On Windows, use a Qt kit matching your compiler (MSVC 2022 x64 recommended). See Qt's official installer for desktop development components.
 
-## Limitations
-`.rbxl` binary support, full Roblox engine/runtime, real scene geometry loading, advanced typed properties, and full Luau language-server features are not implemented yet. Unknown XML nodes are retained in the DOM while editing; test against backups and real project fixtures before relying on round-trip preservation.
+## GitHub Actions
+The workflow in `.github/workflows/build.yml` builds Windows and Linux on pushes, pull requests, and manual dispatch. Successful workflow runs upload build artifacts. This is CI packaging, not a signed installer or a public release yet.
 
-## Next
-Add round-trip fixtures, typed Roblox properties, script source extraction, undo/redo, scene geometry and transform gizmos, binary-format investigation, external Studio launch, and measured performance benchmarks.
+## Roblox Open Cloud publishing
+The official publishing API can upload RBXLX/RBXL place files to an existing place, with a key, Universe ID, and Place ID. See [publishing guide](docs/ROBLOX_PUBLISHING.md). Publishing support in the app itself is planned, not implemented.
+
+## Security
+Never commit API keys or paste them into issues/chat. The future app integration must use OS credential storage, HTTPS, least privilege, and an explicit publish confirmation.
+
+## Roadmap
+- Add real scene geometry and selection/transform tools
+- Extract and edit Script/LocalScript/ModuleScript Source fields
+- Typed property editing with undo/redo
+- Test RBXLX round-trip on sample projects and preserve unknown XML nodes
+- Secure Open Cloud key storage and publish UI
+- Native app packaging and measured performance tests
+
+## License
+MIT (project code; Roblox trademarks and formats remain Roblox's).
