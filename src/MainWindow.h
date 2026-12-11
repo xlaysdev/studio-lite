@@ -17,5 +17,5 @@ private:
     void buildUi(); void addScriptTab(const QString &name,const QString &text);
     QDockWidget *dock(const QString &title,QWidget *widget,Qt::DockWidgetArea area);
     RbxlxDocument project; QTreeWidget *explorer=nullptr; QTableWidget *properties=nullptr;
-    QTabWidget *scripts=nullptr; SceneView *viewport=nullptr; QString selectedId;
+    QTabWidget *scripts=nullptr; SceneView *viewport=nullptr; QString selectedId; bool openedBinaryPlace=false;
 };
