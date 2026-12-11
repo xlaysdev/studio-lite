@@ -45,7 +45,7 @@ QDockWidget *MainWindow::dock(const QString &t,QWidget *w,Qt::DockWidgetArea a){
 void MainWindow::buildUi(){
  setWindowTitle("Roblox Studio Lite");resize(1120,720);
  setStyleSheet("QMainWindow,QWidget{background:#202329;color:#d9dee7;} QTreeWidget,QTableWidget,QPlainTextEdit{background:#171a1f;border:1px solid #343a44;} QHeaderView::section{background:#292e36;padding:5px;border:0;} QMenuBar,QMenu,QToolBar{background:#252a31;} QMenu::item:selected{background:#3a4657;} QTabBar::tab{background:#292e36;padding:7px;} QTabBar::tab:selected{background:#3b4655;}");
- auto file=menuBar()->addMenu("&File");file->addAction("&Open Place…",this,&MainWindow::openDialog,QKeySequence::Open);file->addAction("Save &As",this,&MainWindow::saveAs,QKeySequence::SaveAs);file->addAction("Publish to Roblox Open Cloud…",this,&MainWindow::publishDialog);file->addSeparator();file->addAction("Exit",this,&QWidget::close);
+ auto file=menuBar()->addMenu("&File");file->addAction("&Open Place…",this,&MainWindow::openDialog,QKeySequence::Open);file->addAction("&Save",this,&MainWindow::save,QKeySequence::Save);file->addAction("Save &As",this,&MainWindow::saveAs,QKeySequence::SaveAs);file->addAction("Publish to Roblox Open Cloud…",this,&MainWindow::publishDialog);file->addSeparator();file->addAction("Exit",this,&QWidget::close);
  auto view=menuBar()->addMenu("&View");view->addAction("Reset layout",[this]{auto a=findChild<QDockWidget*>("Explorer");auto b=findChild<QDockWidget*>("Properties");if(a&&b)resizeDocks({a,b},{260,280},Qt::Horizontal);});
  explorer=new QTreeWidget;explorer->setHeaderLabel("Explorer");explorer->setUniformRowHeights(true);dock("Explorer",explorer,Qt::LeftDockWidgetArea);
  properties=new QTableWidget(0,2);properties->setHorizontalHeaderLabels({"Property","Value"});properties->horizontalHeader()->setStretchLastSection(true);properties->verticalHeader()->setVisible(false);properties->setEditTriggers(QAbstractItemView::DoubleClicked|QAbstractItemView::EditKeyPressed);dock("Properties",properties,Qt::RightDockWidgetArea);
@@ -65,7 +65,7 @@ void MainWindow::openProject(const QString &p){
     QString err;if(!project.load(p,&err)){QMessageBox::critical(this,"Open failed",err);return;}
     rebuildExplorer();statusBar()->showMessage("Loaded "+p);
 }
-void MainWindow::saveAs(){if(project.path().isEmpty()){openDialog();return;}QString p=QFileDialog::getSaveFileName(this,"Save project",project.path(),"Roblox XML (*.rbxlx)");if(p.isEmpty())return;if(!p.endsWith(".rbxlx",Qt::CaseInsensitive))p+=".rbxlx";QString err;if(!project.save(p,&err))QMessageBox::critical(this,"Save failed",err);else statusBar()->showMessage("Saved "+p);}
+void MainWindow::save(){if(project.path().isEmpty()){saveAs();return;}QString err;if(!project.save(project.path(),&err))QMessageBox::critical(this,"Save failed",err);else statusBar()->showMessage("Saved "+project.path());}\nvoid MainWindow::saveAs(){QString p=QFileDialog::getSaveFileName(this,"Save project",project.path(),"Roblox XML (*.rbxlx)");if(p.isEmpty())return;if(!p.endsWith(".rbxlx",Qt::CaseInsensitive))p+=".rbxlx";QString err;if(!project.save(p,&err))QMessageBox::critical(this,"Save failed",err);else statusBar()->showMessage("Saved "+p);}
 
 void MainWindow::publishDialog(){
     if(project.path().isEmpty()||!project.path().endsWith(".rbxlx",Qt::CaseInsensitive)){
