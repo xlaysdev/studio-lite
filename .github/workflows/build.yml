@@ -34,6 +34,9 @@ jobs:
           arch: ${{ matrix.qt_arch }}
           # Qt OpenGL Widgets are included in the desktop base package; qtopengl is not an aqt module.
           cache: true
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build RBXL converter (rbx-dom)
+        run: cargo build --manifest-path tools/rbxl-convert/Cargo.toml --release
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
       - name: Build
@@ -44,6 +47,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item build/Release/RobloxStudioLite.exe dist/
+          Copy-Item tools/rbxl-convert/target/release/rbxl-convert.exe dist/
           windeployqt --release --compiler-runtime dist/RobloxStudioLite.exe
           Compress-Archive -Path dist/* -DestinationPath RobloxStudioLite-windows-x64.zip -Force
       - name: Package Linux binary
@@ -51,6 +55,7 @@ jobs:
         run: |
           mkdir -p dist
           cp build/RobloxStudioLite dist/
+          cp tools/rbxl-convert/target/release/rbxl-convert dist/
           tar -czf RobloxStudioLite-linux-x64.tar.gz dist
       - uses: actions/upload-artifact@v4
         with:
