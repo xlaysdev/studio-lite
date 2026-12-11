@@ -15,6 +15,9 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QProcess>
+#include <QCoreApplication>
+#include <QDir>
+#include <QUuid>
 #include <QFileInfo>
 #include <QProcessEnvironment>
 #include <QDialog>
