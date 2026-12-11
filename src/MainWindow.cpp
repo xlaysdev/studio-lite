@@ -66,7 +66,7 @@ void MainWindow::openProject(const QString &p){
     QString err;if(!project.load(p,&err)){QMessageBox::critical(this,"Open failed",err);return;}
     rebuildExplorer();setWindowModified(false);statusBar()->showMessage("Loaded "+p);
 }
-void MainWindow::save(){if(project.path().isEmpty()){saveAs();return;}QString err;if(!project.save(project.path(),&err))QMessageBox::critical(this,"Save failed",err);else statusBar()->showMessage("Saved "+project.path());}
+void MainWindow::save(){if(project.path().isEmpty()){saveAs();return;}QString err;if(!project.save(project.path(),&err))QMessageBox::critical(this,"Save failed",err);else {setWindowModified(false);statusBar()->showMessage("Saved "+project.path());}}
 void MainWindow::saveAs(){QString p=QFileDialog::getSaveFileName(this,"Save project",project.path(),"Roblox XML (*.rbxlx)");if(p.isEmpty())return;if(!p.endsWith(".rbxlx",Qt::CaseInsensitive))p+=".rbxlx";QString err;if(!project.save(p,&err))QMessageBox::critical(this,"Save failed",err);else {setWindowModified(false);statusBar()->showMessage("Saved "+p);}}
 
 void MainWindow::publishDialog(){
