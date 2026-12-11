@@ -59,16 +59,32 @@ void MainWindow::addScriptTab(const QString &name,const QString &text){auto e=ne
 void MainWindow::openDialog(){QString p=QFileDialog::getOpenFileName(this,"Open Roblox place",{},"Roblox place files (*.rbxl *.rbxlx);;Binary place (*.rbxl);;XML place (*.rbxlx);;All files (*.*)");if(!p.isEmpty())openProject(p);}
 void MainWindow::openProject(const QString &p){
     if(isWindowModified()){QMessageBox box(QMessageBox::Warning,"Unsaved changes","The current place has unsaved edits. Save them before opening another file?",QMessageBox::Save|QMessageBox::Discard|QMessageBox::Cancel,this);box.setDefaultButton(QMessageBox::Save);const auto choice=box.exec();if(choice==QMessageBox::Cancel)return;if(choice==QMessageBox::Save){save();if(isWindowModified())return;}}
+    QString loadPath=p;
+    openedBinaryPlace=false;
     if(p.endsWith(".rbxl",Qt::CaseInsensitive)){
-        QMessageBox::information(this,"Binary RBXL file","This editor currently parses RBXLX XML only. I'll try to open this RBXL in the official Roblox Studio if it is installed.");
-        QString studio=qEnvironmentVariable("ROBLOX_STUDIO_PATH");if(studio.isEmpty())studio="RobloxStudioBeta.exe";QStringList args{"--task","EditFile","--localPlaceFile",QFileInfo(p).absoluteFilePath()};if(!QProcess::startDetached(studio,args))QMessageBox::warning(this,"Roblox Studio not found","Could not launch Roblox Studio. Set ROBLOX_STUDIO_PATH to its executable path, or open this RBXL file directly in Studio.");
-        return;
+        QString converter=qEnvironmentVariable("STUDIO_LITE_RBXL_CONVERTER");
+#ifdef Q_OS_WIN
+        if(converter.isEmpty())converter=QCoreApplication::applicationDirPath()+"/rbxl-convert.exe";
+#else
+        if(converter.isEmpty())converter=QCoreApplication::applicationDirPath()+"/rbxl-convert";
+#endif
+        const QString converted=QDir::tempPath()+"/StudioLite_"+QUuid::createUuid().toString(QUuid::WithoutBraces)+".rbxlx";
+        QProcess decoder;decoder.start(converter,{QFileInfo(p).absoluteFilePath(),converted});
+        if(!decoder.waitForStarted(5000)||!decoder.waitForFinished(120000)||decoder.exitStatus()!=QProcess::NormalExit||decoder.exitCode()!=0){
+            const QString details=decoder.readAllStandardError()+decoder.readAllStandardOutput();
+            QMessageBox::critical(this,"RBXL decode failed",QString("Studio Lite couldn't run its rbx-dom decoder.\n\nExpected converter: %1\n\nBuild tools/rbxl-convert with Rust/Cargo, or set STUDIO_LITE_RBXL_CONVERTER to its path.\n\n%2").arg(converter,QString::fromUtf8(details)));
+            QFile::remove(converted);return;
+        }
+        if(!QFileInfo::exists(converted)){QMessageBox::critical(this,"RBXL decode failed","The decoder finished but did not create an RBXLX output file.");return;}
+        loadPath=converted;
+        openedBinaryPlace=true;
     }
-    QString err;if(!project.load(p,&err)){QMessageBox::critical(this,"Open failed",err);return;}
-    rebuildExplorer();setWindowModified(false);statusBar()->showMessage("Loaded "+p);
+    QString err;if(!project.load(loadPath,&err)){QMessageBox::critical(this,"Open failed",err);openedBinaryPlace=false;return;}
+    rebuildExplorer();setWindowModified(false);
+    statusBar()->showMessage(openedBinaryPlace?"Decoded and loaded binary place — use Save As to export RBXLX":"Loaded "+p);
 }
-void MainWindow::save(){if(project.path().isEmpty()){saveAs();return;}QString err;if(!project.save(project.path(),&err))QMessageBox::critical(this,"Save failed",err);else {setWindowModified(false);statusBar()->showMessage("Saved "+project.path());}}
-void MainWindow::saveAs(){QString p=QFileDialog::getSaveFileName(this,"Save project",project.path(),"Roblox XML (*.rbxlx)");if(p.isEmpty())return;if(!p.endsWith(".rbxlx",Qt::CaseInsensitive))p+=".rbxlx";QString err;if(!project.save(p,&err))QMessageBox::critical(this,"Save failed",err);else {setWindowModified(false);statusBar()->showMessage("Saved "+p);}}
+void MainWindow::save(){if(openedBinaryPlace||project.path().isEmpty()){saveAs();return;}QString err;if(!project.save(project.path(),&err))QMessageBox::critical(this,"Save failed",err);else {setWindowModified(false);statusBar()->showMessage("Saved "+project.path());}}
+void MainWindow::saveAs(){QString p=QFileDialog::getSaveFileName(this,"Save project",project.path(),"Roblox XML (*.rbxlx)");if(p.isEmpty())return;if(!p.endsWith(".rbxlx",Qt::CaseInsensitive))p+=".rbxlx";QString err;if(!project.save(p,&err))QMessageBox::critical(this,"Save failed",err);else {openedBinaryPlace=false;setWindowModified(false);statusBar()->showMessage("Saved "+p);}}
 
 void MainWindow::publishDialog(){
     if(project.path().isEmpty()||!project.path().endsWith(".rbxlx",Qt::CaseInsensitive)){
