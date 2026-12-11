@@ -1,0 +1,61 @@
+name: Build Roblox Studio Lite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            qt_arch: win64_msvc2022_64
+            qt_version: 6.8.3
+            build_type: Release
+          - os: ubuntu-24.04
+            qt_arch: linux_gcc_64
+            qt_version: 6.8.3
+            build_type: Release
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ matrix.qt_version }}
+          host: ${{ runner.os == 'Windows' && 'windows' || 'linux' }}
+          target: desktop
+          arch: ${{ matrix.qt_arch }}
+          modules: qtopengl
+          cache: true
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+      - name: Build
+        run: cmake --build build --config ${{ matrix.build_type }} --parallel 2
+      - name: Package Windows executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item build/Release/RobloxStudioLite.exe dist/
+          windeployqt --release --compiler-runtime dist/RobloxStudioLite.exe
+          Compress-Archive -Path dist/* -DestinationPath RobloxStudioLite-windows-x64.zip -Force
+      - name: Package Linux binary
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist
+          cp build/RobloxStudioLite dist/
+          tar -czf RobloxStudioLite-linux-x64.tar.gz dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RobloxStudioLite-${{ runner.os }}-x64
+          path: |
+            RobloxStudioLite-windows-x64.zip
+            RobloxStudioLite-linux-x64.tar.gz
+          if-no-files-found: ignore
